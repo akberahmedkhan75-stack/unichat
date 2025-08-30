@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: unichat-backend
+    env: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+    startCommand: gunicorn unichat.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: unichat.settings
+      - key: PYTHON_VERSION
+        value: 3.10
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: ALLOWED_HOSTS
+        value: "unichat-backend.onrender.com"
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: static
+    name: unichat-frontend
+    plan: free
+    buildCommand: |
+      mkdir -p public
+      cp homepage.html public/index.html
+      cp login.html public/login.html
+      cp -r css public/ || true
+      cp -r js public/ || true
+      cp -r images public/ || true
+      cp -r assets public/ || true
+    staticPublishPath: public
+    envVars:
+      - key: NODE_VERSION
+        value: 18
